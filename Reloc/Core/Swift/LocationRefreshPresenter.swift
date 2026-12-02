@@ -22,6 +22,9 @@ final class LocationRefreshPresenter: NSObject, ObservableObject {
     private var possibleObserver: NSKeyValueObservation?
     private var dismissTimer: Timer?
     private var heartbeatTimer: Timer?
+    private let audioSessionQueue = DispatchQueue(label: "LocationRefreshPresenter.audioSession", qos: .userInitiated)
+    private var audioActivationID: UUID?
+    private var audioActivationPending = false
 
     private struct RenderCacheKey: Equatable {
         let outcome: Outcome
@@ -162,12 +165,9 @@ final class LocationRefreshPresenter: NSObject, ObservableObject {
         if pip.isPictureInPictureActive {
             wantsAutoStart = false
             pip.stopPictureInPicture()
-        } else if pip.isPictureInPicturePossible {
-            configureAudioSession()
-            pip.startPictureInPicture()
         } else {
-            configureAudioSession()
             wantsAutoStart = true
+            configureAudioSession()
             enqueueCurrentFrame()
         }
     }
@@ -199,19 +199,31 @@ final class LocationRefreshPresenter: NSObject, ObservableObject {
         cachedFormatDescription = nil
         isActive = false
         isPossible = false
-        deactivateAudioSession()
+        audioActivationID = nil
+        audioActivationPending = false
+        audioSessionQueue.async {
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
     }
 
     // MARK: - Setup & Frame Rendering
 
     private func configureAudioSession() {
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
-        try? session.setActive(true)
-    }
+        let activationID = UUID()
+        audioActivationID = activationID
+        audioActivationPending = true
 
-    private func deactivateAudioSession() {
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        audioSessionQueue.async { [weak self] in
+            let session = AVAudioSession.sharedInstance()
+            try? session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+            try? session.setActive(true)
+
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.audioActivationID == activationID else { return }
+                self.audioActivationPending = false
+                self.tryStartPiPIfDesired()
+            }
+        }
     }
 
     @discardableResult
@@ -257,7 +269,7 @@ final class LocationRefreshPresenter: NSObject, ObservableObject {
     }
 
     private func tryStartPiPIfDesired() {
-        guard wantsAutoStart, let pip = pipController else { return }
+        guard wantsAutoStart, !audioActivationPending, let pip = pipController else { return }
         if !pip.isPictureInPictureActive && pip.isPictureInPicturePossible {
             pip.startPictureInPicture()
         }

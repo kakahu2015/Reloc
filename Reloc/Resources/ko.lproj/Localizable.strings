@@ -67,7 +67,7 @@
 "settings.shortcuts.open_app" = "Apple 단축어 열기";
 "settings.shortcuts.copy_prefs_title" = "위치 서비스 바로가기 URL 복사";
 "settings.shortcuts.copied" = "복사됨";
-"settings.shortcuts.footer" = "단축어 앱에서 Reloc을 검색하여 동작을 추가할 수 있습니다. 직접 URL 열기를 연결하려면 prefs:root=Privacy&path=LOCATION을 사용하세요.";
+"settings.shortcuts.footer" = "단축어 앱에서 Pin을 검색하여 동작을 추가할 수 있습니다. 직접 URL 열기를 연결하려면 prefs:root=Privacy&path=LOCATION을 사용하세요.";
 
 /* 지도 선택 */
 "map.search.placeholder" = "장소 검색 또는 위도, 경도 입력";
@@ -120,7 +120,7 @@
 "map.live.confirmed.subtitle" = "시스템이 외장 소스(isProducedByAccessory = true)를 확인했습니다. 다른 앱으로 전환해도 됩니다.";
 "map.live.waiting_sub.detail" = "MFi 인증은 완료되었으나 시스템이 외장 GPS를 아직 구독하지 않았습니다. 아래 원탭 새로고침을 실행해 주세요.";
 "map.live.pending_lock.detail" = "NMEA 스트림이 연결되었으나 iOS가 기존 캐시 위치를 유지 중입니다. 아래 원탭 새로고침으로 강제 전환할 수 있습니다.";
-"map.live.pending_lock.distant_detail" = "목표가 실제 위치에서 15 km 이상 떨어져 iOS Wi-Fi/기지국 검증(CLNmeaScreener)에 의해 차단되었습니다. 아래 새로고침을 실행하세요. 에어플레인 모드 사용 시 '설정 → Wi-Fi'에서 Wi-Fi를 완전히 끄거나(제어 센터 해제는 스캔 유지) 프록시 규칙을 함께 사용하세요.";
+"map.live.pending_lock.distant_detail" = "설정 → 개인정보 보호 및 보안 → 위치 서비스에서 위치 서비스를 껐다가 다시 켜세요.";
 "map.live.refresh_button" = "위치 서비스 원탭 새로고침 (PiP 안내)";
 "map.live.connecting" = "로컬 가상 액세서리 채널 생성 및 MFi 인증 중…";
 "map.live.waking_sub" = "인증 완료. 시스템 외장 GPS 구독 활성화 중…";
@@ -238,7 +238,7 @@
 "backup.action.import" = "백업 가져오기 (JSON)";
 "backup.action.import_any" = "백업 또는 GPX 가져오기";
 "backup.export.summary" = "즐겨찾기 %d개 · 경로 %d개";
-"backup.import.subtitle" = "Reloc JSON 백업 및 표준 GPX 파일 지원";
+"backup.import.subtitle" = "Pin JSON 백업 및 표준 GPX 파일 지원";
 "backup.import.success" = "가져오기 완료: 즐겨찾기 %d개, 경로 %d개 추가됨.";
 "backup.import.success_with_updates" = "가져오기 완료: 즐겨찾기 %d개, 경로 %d개 추가됨 (%d개 업데이트됨).";
 "backup.error.unreadable" = "선택한 백업 파일을 읽을 수 없습니다.";
@@ -288,7 +288,7 @@
 "logs.telemetry.hint" = "오른쪽 상단의 '측정 시작'을 눌러 iOS sourceInformation 플래그를 실시간으로 확인하세요.";
 
 /* PiP 위치 새로고침 안내 */
-"pip.header" = "Reloc · 위치 새로고침";
+"pip.header" = "Pin · 위치 새로고침";
 "pip.step_badge" = "단계 %d/3 · 실시간";
 "pip.preparing.headline" = "위치 새로고침 준비 중…";
 "pip.preparing.subtitle" = "플로팅 안내에 따라 위치 서비스를 껐다 켜주세요";
@@ -301,7 +301,7 @@
 "pip.step2.restore.headline" = "② 외장 위치 캐시 초기화 중";
 "pip.step2.subtitle" = "카운트다운이 끝날 때까지 위치 서비스를 꺼두세요";
 "pip.step3.enable.headline" = "③ '위치 서비스' 다시 켜기";
-"pip.step3.enable.subtitle" = "켜면 Reloc이 외장 GPS를 자동으로 잠급니다";
+"pip.step3.enable.subtitle" = "켜면 Pin이 외장 GPS를 자동으로 잠급니다";
 "pip.step3.restore.subtitle" = "켜면 기기의 실제 GPS로 즉시 전환됩니다";
 "pip.step3.reopened.headline" = "③ 위치 서비스가 다시 켜짐";
 "pip.step3.reopened.subtitle" = "외장 GPS 잠금 중, 1~2초 기다려 주세요…";
@@ -386,26 +386,13 @@
 "route.status.moving_lap_goal" = "경로 이동 중 · %d/%d바퀴";
 
 /* 장거리 경고 및 프록시 규칙 */
-"map.distant.warning" = "실제 위치에서 %@ 떨어짐 (>15 km): 긴 카운트다운 또는 프록시 규칙 사용을 권장합니다";
-"map.distant.rules_button" = "프록시 규칙";
 "settings.refresh_countdown.title" = "PiP 새로고침 카운트다운";
 "settings.refresh_countdown.auto" = "자동 (7s / 18s)";
 "settings.refresh_countdown.seconds" = "%d초";
 "route.action.reverse" = "경로 반전";
-"settings.proxy_rules.title" = "장거리 복귀 방지 프록시 규칙";
-"settings.proxy_rules.subtitle" = "Surge / Shadowrocket / Loon 안전 규칙";
 "settings.shortcuts.route_summary" = "저장된 경로를 선택해 경로 시뮬레이션을 바로 시작";
 "settings.shortcuts.coord_summary" = "사용자 지정 위도/경도(WGS-84 또는 GCJ-02)로 위치 주입";
 
-"proxy_rules.title" = "복귀 방지 프록시 규칙";
-"proxy_rules.intro.title" = "장거리 위치 잠금 안정화 (>15 km)";
-"proxy_rules.intro.body" = "Apple의 gs-loc Wi-Fi/기지국 검증 도메인만 차단하면 에어플레인 모드 없이도 장거리 위치가 원래 위치로 돌아가는 현상을 크게 줄일 수 있습니다.";
-"proxy_rules.format.header" = "규칙 형식";
-"proxy_rules.format.label" = "프록시 앱";
-"proxy_rules.copy" = "규칙 복사";
-"proxy_rules.copied" = "클립보드에 복사됨";
-"proxy_rules.export_file" = "모듈 / 플러그인 파일 내보내기";
-"proxy_rules.warning.footer" = "gs-loc.apple.com과 gs-loc-cn.apple.com만 차단합니다. ls.apple.com 전체를 차단하면 Apple 지도, 검색 및 경로 탐색이 작동하지 않으므로 피하세요.";
 
 /* 즐겨찾기 검색, 그룹 및 편집 */
 "places.search.placeholder" = "즐겨찾기, 그룹 또는 경로 검색";

@@ -53,7 +53,7 @@
 "settings.background_mode.always" = "原生定位保活已就緒（無音訊佔用）";
 "settings.background_mode.upgrade_hint" = "建議將定位權限設為「永遠」以提升鎖定螢幕長時穩定性";
 "settings.background_mode.action" = "前往設定";
-"settings.background_mode.footer" = "已移除常駐靜音音訊保活，全程僅使用系統原生背景定位模式執行，零音訊衝突且更省電；長時間鎖定螢幕掛機建議在系統設定中將 Reloc 定位權限設為「永遠」。";
+"settings.background_mode.footer" = "已移除常駐靜音音訊保活，全程僅使用系統原生背景定位模式執行，零音訊衝突且更省電；長時間鎖定螢幕掛機建議在系統設定中將 Pin 定位權限設為「永遠」。";
 "settings.section.appearance" = "地圖與外觀";
 "settings.appearance" = "外觀主題";
 "settings.language" = "應用程式語言";
@@ -67,7 +67,7 @@
 "settings.shortcuts.open_app" = "開啟 Apple「捷徑」";
 "settings.shortcuts.copy_prefs_title" = "複製系統定位服務直達連結";
 "settings.shortcuts.copied" = "已複製";
-"settings.shortcuts.footer" = "在「捷徑」App 搜尋 Reloc 即可加入以上動作；若需自行串接跳轉，可在「開始虛擬定位」後接「打開 URL」並傳入 prefs:root=Privacy&path=LOCATION。";
+"settings.shortcuts.footer" = "在「捷徑」App 搜尋 Pin 即可加入以上動作；若需自行串接跳轉，可在「開始虛擬定位」後接「打開 URL」並傳入 prefs:root=Privacy&path=LOCATION。";
 
 /* 地圖選點 */
 "map.search.placeholder" = "搜尋地點或輸入 緯度, 經度";
@@ -120,7 +120,7 @@
 "map.live.confirmed.subtitle" = "系統已確認外設來源（isProducedByAccessory = true），可直接切換至其他 App";
 "map.live.waiting_sub.detail" = "MFi 驗證已通過，但系統尚未訂閱外設 GPS。點擊下方一鍵重新整理（含懸浮倒數計時）即可喚醒訂閱。";
 "map.live.pending_lock.detail" = "NMEA 已連通，但系統仍在沿用本機快取定位。點擊下方一鍵重新整理（含懸浮倒數計時）即可強制切換。";
-"map.live.pending_lock.distant_detail" = "目標距真實位置 >15 km，已被系統 Wi-Fi / 基地台篩選（CLNmeaScreener）攔截。點擊下方一鍵重新整理；開啟飛航模式時請同時於系統「設定 → Wi-Fi」徹底關閉 Wi-Fi（控制中心僅中斷仍會掃描），或搭配防回彈規則使用。";
+"map.live.pending_lock.distant_detail" = "請在「設定 → 隱私權與安全性 → 定位服務」關閉後重新開啟定位服務。";
 "map.live.refresh_button" = "一鍵重新整理定位服務（浮窗指引）";
 "map.live.connecting" = "正在建立本機外設通道並完成 MFi 驗證…";
 "map.live.waking_sub" = "驗證成功，正在自動喚醒系統外設 GPS 訂閱…";
@@ -238,7 +238,7 @@
 "backup.action.import" = "匯入備份（JSON）";
 "backup.action.import_any" = "匯入備份或 GPX 檔案";
 "backup.export.summary" = "%d 個收藏 · %d 條路線";
-"backup.import.subtitle" = "支援 Reloc JSON 備份與標準 GPX 軌跡";
+"backup.import.subtitle" = "支援 Pin JSON 備份與標準 GPX 軌跡";
 "backup.import.success" = "匯入完成：新增 %d 個收藏地點、%d 條路線。";
 "backup.import.success_with_updates" = "匯入完成：新增 %d 個收藏地點、%d 條路線（更新 %d 項）。";
 "backup.error.unreadable" = "無法讀取所選的備份檔案。";
@@ -288,7 +288,7 @@
 "logs.telemetry.hint" = "點擊右上角「開始實測」，即可即時檢視 iOS sourceInformation 中的軟體模擬與外設定位標記。";
 
 /* 子母畫面定位重新整理指引 */
-"pip.header" = "Reloc · 一鍵觸發定位";
+"pip.header" = "Pin · 一鍵觸發定位";
 "pip.step_badge" = "步驟 %d/3 · 即時監測";
 "pip.preparing.headline" = "準備重新整理定位服務…";
 "pip.preparing.subtitle" = "請依浮窗指引關閉再重新開啟定位服務";
@@ -301,7 +301,7 @@
 "pip.step2.restore.headline" = "② 正在清除外設殘留快取";
 "pip.step2.subtitle" = "請保持「定位服務」關閉，等待倒數結束";
 "pip.step3.enable.headline" = "③ 請重新開啟「定位服務」";
-"pip.step3.enable.subtitle" = "開啟開關後 Reloc 將自動鎖定外設 GPS";
+"pip.step3.enable.subtitle" = "開啟開關後 Pin 將自動鎖定外設 GPS";
 "pip.step3.restore.subtitle" = "開啟開關後將立即切回本機真實 GPS";
 "pip.step3.reopened.headline" = "③ 系統已重新開啟定位服務";
 "pip.step3.reopened.subtitle" = "正在高速鎖定外設 GPS，請稍候 1–2 秒…";
@@ -386,26 +386,13 @@
 "route.status.moving_lap_goal" = "軌跡模擬中 · 第 %d/%d 圈";
 
 /* 遠距離預警與防回彈代理規則 */
-"map.distant.warning" = "距目前真實位置 %@（>15 km），建議使用較長倒數時間或防回彈規則";
-"map.distant.rules_button" = "防回彈規則";
 "settings.refresh_countdown.title" = "重新整理浮窗倒數";
 "settings.refresh_countdown.auto" = "自動 (7s / 18s)";
 "settings.refresh_countdown.seconds" = "%d 秒";
 "route.action.reverse" = "反轉路線";
-"settings.proxy_rules.title" = "遠距離防回彈代理規則";
-"settings.proxy_rules.subtitle" = "Surge / Shadowrocket / Loon 安全規則（不影響地圖）";
 "settings.shortcuts.route_summary" = "選擇已收藏路線並直接啟動軌跡模擬";
 "settings.shortcuts.coord_summary" = "支援直接傳入任意經緯度（WGS-84 或 GCJ-02）連動自動化";
 
-"proxy_rules.title" = "防回彈代理規則";
-"proxy_rules.intro.title" = "穩定鎖定遠距離座標（>15 km）";
-"proxy_rules.intro.body" = "僅封鎖 Apple 的 gs-loc Wi-Fi/基地台輔助驗證網域，可在不開啟飛航模式的情況下大幅降低遠距離回彈機率。";
-"proxy_rules.format.header" = "規則格式";
-"proxy_rules.format.label" = "代理軟體";
-"proxy_rules.copy" = "一鍵複製規則";
-"proxy_rules.copied" = "已複製到剪貼簿";
-"proxy_rules.export_file" = "匯出模組 / 外掛檔案";
-"proxy_rules.warning.footer" = "僅封鎖 gs-loc.apple.com 與 gs-loc-cn.apple.com。請勿整段封鎖 ls.apple.com，否則會導致 Apple 地圖圖磚、地點搜尋與道路規劃失效。";
 
 /* 收藏搜尋、分組與完整編輯 */
 "places.search.placeholder" = "搜尋收藏、分組或路線";

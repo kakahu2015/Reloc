@@ -18,7 +18,6 @@
 		30C4DF91A66A8ACC2F6FBF78 /* FavoriteEditorSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A127E74D3DE16C5DD0FD4BF /* FavoriteEditorSheet.swift */; };
 		3A44DCBC187D0C070D9A15BE /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 481BB485B1DD7DCCC2C284DF /* Localizable.strings */; };
 		3F80055C1AD3DEA1CB8E561D /* JoystickPadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A96B8728584B7F5E37D2ACB /* JoystickPadView.swift */; };
-		3FE69DB0353744D888DE8B0B /* AntiSnapbackRulesSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A191E0A1CB99B89E0F45C92 /* AntiSnapbackRulesSheet.swift */; };
 		4FD27B5C8B313D8C370335CD /* MapPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C59C32FC1BDE74B37605057 /* MapPickerView.swift */; };
 		54521575868A0C22599BC477 /* RLIAP2Wire.m in Sources */ = {isa = PBXBuildFile; fileRef = 68D131CEAB76294CC481CD79 /* RLIAP2Wire.m */; };
 		5628567DADA4A6F2F9BF6684 /* GPXCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 587A6FC76756AF6490EEF335 /* GPXCodec.swift */; };
@@ -60,7 +59,6 @@
 		1C1ADF34515318AD11ECF92B /* AccessoryLocationSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessoryLocationSession.swift; sourceTree = "<group>"; };
 		1CDE08702EBA243E2EB18470 /* AVKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVKit.framework; path = System/Library/Frameworks/AVKit.framework; sourceTree = SDKROOT; };
 		28885BD2EF5E512A810D8AED /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		2A191E0A1CB99B89E0F45C92 /* AntiSnapbackRulesSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AntiSnapbackRulesSheet.swift; sourceTree = "<group>"; };
 		2B0E10CE91EAA37DC5056CFE /* CoreLocation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreLocation.framework; path = System/Library/Frameworks/CoreLocation.framework; sourceTree = SDKROOT; };
 		3D65D59DF1B794A6C834E14E /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		50A0982D349BA617CD166AB5 /* BackgroundKeepAlive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundKeepAlive.swift; sourceTree = "<group>"; };
@@ -224,7 +222,6 @@
 		F6B4DCC9F3052788CE3D3285 /* UI */ = {
 			isa = PBXGroup;
 			children = (
-				2A191E0A1CB99B89E0F45C92 /* AntiSnapbackRulesSheet.swift */,
 				F94F5AC44A491F85A40468C5 /* ConfigurationView.swift */,
 				D122F222310A61F5AA7425AF /* DocumentPickerSheet.swift */,
 				9A127E74D3DE16C5DD0FD4BF /* FavoriteEditorSheet.swift */,
@@ -321,7 +318,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				586B82235D9C729070F2A1FF /* AccessoryLocationSession.swift in Sources */,
-				3FE69DB0353744D888DE8B0B /* AntiSnapbackRulesSheet.swift in Sources */,
 				77F2DAFBFEBC1BAE94D918C8 /* BackgroundKeepAlive.swift in Sources */,
 				BBC24FD21B0D4ECB05A9EE9B /* ConfigurationView.swift in Sources */,
 				C7C20C2562D2ECA1CB57F2ED /* CredentialStore.swift in Sources */,

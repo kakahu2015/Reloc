@@ -33,7 +33,6 @@ struct MapPickerView: View {
         case manualCoordinate
         case places
         case share(SharedFileItem)
-        case proxyRules
         case routeGoal
         case paceEditor
 
@@ -42,7 +41,6 @@ struct MapPickerView: View {
             case .manualCoordinate: return "manualCoordinate"
             case .places: return "places"
             case .share(let item): return "share-\(item.id.uuidString)"
-            case .proxyRules: return "proxyRules"
             case .routeGoal: return "routeGoal"
             case .paceEditor: return "paceEditor"
             }
@@ -271,8 +269,6 @@ struct MapPickerView: View {
                 )
             case .share(let item):
                 ActivityShareSheet(url: item.url)
-            case .proxyRules:
-                AntiSnapbackRulesSheet()
             case .routeGoal:
                 RouteGoalSheet(viewModel: viewModel)
                     .presentationDetents([.fraction(0.62), .large])
@@ -1118,8 +1114,6 @@ struct MapPickerView: View {
                     .font(.caption)
                     .foregroundStyle(RelocTheme.crimson)
                     .lineLimit(2)
-            } else if viewModel.isInspectedLocationDistant, let distMeters = viewModel.distanceFromRealLocationMeters {
-                distantLocationWarningBanner(distMeters)
             }
 
             HStack(spacing: 10) {
@@ -1176,30 +1170,6 @@ struct MapPickerView: View {
         .padding(.horizontal, 6.5)
         .padding(.vertical, 2)
         .background((distant ? RelocTheme.amber.opacity(0.16) : Color.secondary.opacity(0.12)), in: Capsule())
-    }
-
-    private func distantLocationWarningBanner(_ meters: Double) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: "airplane.circle.fill")
-                .foregroundStyle(RelocTheme.amber)
-            Text(L10n.format("map.distant.warning", RouteGeometry.formatDistance(meters)))
-                .font(.caption2)
-                .foregroundStyle(.primary)
-                .lineLimit(2)
-            Spacer(minLength: 4)
-            Button(L10n.tr("map.distant.rules_button")) {
-                RelocTheme.hapticLight()
-                activeSheet = .proxyRules
-            }
-            .font(.caption2.weight(.bold))
-            .padding(.horizontal, 9)
-            .padding(.vertical, 5)
-            .background(RelocTheme.amber.opacity(0.18), in: Capsule())
-            .foregroundStyle(RelocTheme.amber)
-            .buttonStyle(.plain)
-        }
-        .padding(9)
-        .background(RelocTheme.amber.opacity(0.11), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     // MARK: - Bottom Joystick Control Card
@@ -1307,8 +1277,6 @@ struct MapPickerView: View {
                 liveTriggerStatusBanner
             } else if viewModel.isRestoringRealLocation {
                 restoreLocationStatusBanner
-            } else if viewModel.isInspectedLocationDistant, let distMeters = viewModel.distanceFromRealLocationMeters {
-                distantLocationWarningBanner(distMeters)
             }
 
             HStack(spacing: 10) {
@@ -1809,10 +1777,6 @@ struct MapPickerView: View {
                     .font(.caption)
                     .foregroundStyle(RelocTheme.crimson)
                     .lineLimit(2)
-            } else if viewModel.isInspectedLocationDistant,
-                      viewModel.plannedRoutePoints.count >= 2,
-                      let distMeters = viewModel.distanceFromRealLocationMeters {
-                distantLocationWarningBanner(distMeters)
             }
 
             // Primary Action CTA
