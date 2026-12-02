@@ -359,6 +359,11 @@ public final class RelocViewModel: ObservableObject {
         refreshCountdownPreset.effectiveSeconds(isDistant: isDistantFromRealLocation || isInspectedLocationDistant)
     }
 
+    private var refreshGuideCountdownSeconds: Int {
+        let base = effectiveRefreshCountdownSeconds
+        return min(30, max(locationRefreshRetryCount > 0 ? 25 : 5, base))
+    }
+
     public var effectiveRouteTargetDistanceMeters: Double? {
         routeStopGoalKind == .distance ? max(200.0, routeTargetDistanceKm * 1000.0) : nil
     }
@@ -2349,14 +2354,13 @@ public final class RelocViewModel: ObservableObject {
         isRestoreRefreshGuideActive = true
         isRestoringRealLocation = true
         lastRestoreAuthStatus = coreLocation.authorizationStatus
-        LocationRefreshPresenter.shared.startLocationRefreshGuide(countdownSeconds: 7, isDistant: false)
+        LocationRefreshPresenter.shared.startLocationRefreshGuide(countdownSeconds: 7)
         LocationRefreshPresenter.shared.updateLocationRefresh(
             step: 1,
             headline: L10n.tr("pip.step1.headline"),
             subtitle: L10n.tr("pip.step1.restore.subtitle")
         )
         guard !skipAutoSettingsJump else { return }
-        // Let PiP enter smoothly before switching apps to Settings (avoids transition stutter).
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in
             guard let self, self.isRestoreRefreshGuideActive else { return }
             self.openLocationServicesSettings()
@@ -2804,14 +2808,13 @@ public final class RelocViewModel: ObservableObject {
     }
 
     /// Launches a floating PiP countdown guide and jumps straight to iOS Location Services Settings
-    /// for a guaranteed 100% cache flush when `locationd` clings to a stale internal GNSS/Wi-Fi fix.
+    /// when `locationd` is still using a cached fix.
     public func launchOneTapLocationRefresh(skipAutoSettingsJump: Bool = false) {
         guard snapshot.isRunning else { return }
         // Cancel background pulse/watchdog tasks immediately so they never stop CLLocationManager
         // and falsely trigger a 0xFFFC countdown before the user touches Location Services.
         cancelTriggerTasks()
         let countdown = effectiveRefreshCountdownSeconds
-        let distant = isDistantFromRealLocation || isInspectedLocationDistant
         // Acquire a temporary OS background task (~25–30s) paired with PiP to bridge the
         // Location Services OFF window without playing any silent audio.
         keepAlive.beginTransientBackgroundBridge(reason: "Reloc.LocationRefresh")
@@ -2819,10 +2822,10 @@ public final class RelocViewModel: ObservableObject {
         locationRefreshSawDisabled = false
         locationRefreshRetryCount = 0
         lastRestoreAuthStatus = coreLocation.authorizationStatus
-        LocationRefreshPresenter.shared.startLocationRefreshGuide(countdownSeconds: countdown, isDistant: distant)
         session?.triggerFastBurst(seconds: max(60.0, Double(countdown) + 40.0))
+        LocationRefreshPresenter.shared.startLocationRefreshGuide(countdownSeconds: countdown)
         guard !skipAutoSettingsJump else { return }
-        // Wait briefly for PiP to enter smoothly before switching to Settings (prevents stutter).
+        // The app transition also lets iOS start PiP automatically from its inline source.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in
             guard let self, self.isLocationRefreshGuideActive, self.snapshot.isRunning else { return }
             self.openLocationServicesSettings()
@@ -2908,7 +2911,7 @@ public final class RelocViewModel: ObservableObject {
             self.locationRefreshRetryCount += 1
             self.locationRefreshSawDisabled = false
             self.needsLocationServiceRefresh = true
-            let nextSecs = min(30, max(self.effectiveRefreshCountdownSeconds, 25))
+            let nextSecs = self.refreshGuideCountdownSeconds
             LocationRefreshPresenter.shared.updateLocationRefresh(
                 step: 1,
                 headline: L10n.tr("pip.step3.retry_longer.headline"),
@@ -2938,9 +2941,7 @@ public final class RelocViewModel: ObservableObject {
         postRefreshRecoveryTask?.cancel()
         postRefreshRecoveryTask = nil
         keepAlive.beginTransientBackgroundBridge(reason: "Reloc.LocationRefreshCountdown")
-        let baseCountdown = effectiveRefreshCountdownSeconds
-        let rawCountdown = locationRefreshRetryCount > 0 ? max(baseCountdown, 25) : baseCountdown
-        let countdownTotal = max(5, min(30, rawCountdown))
+        let countdownTotal = refreshGuideCountdownSeconds
         refreshCountdownTask = Task { @MainActor [weak self] in
             for remaining in stride(from: countdownTotal, through: 1, by: -1) {
                 guard !Task.isCancelled, let self, self.isLocationRefreshGuideActive else { return }

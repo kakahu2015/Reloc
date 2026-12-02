@@ -192,6 +192,16 @@ struct ConfigurationView: View {
                     }
 
                     Button {
+                        viewModel.openLocationServicesSettings()
+                    } label: {
+                        Label {
+                            Text(L10n.tr("settings.shortcuts.open_location_services"))
+                        } icon: {
+                            SettingsIconBadge(systemName: "location", color: RelocTheme.accent)
+                        }
+                    }
+
+                    Button {
                         UIPasteboard.general.string = "prefs:root=Privacy&path=LOCATION"
                         RelocTheme.hapticLight()
                         copiedPrefsURL = true

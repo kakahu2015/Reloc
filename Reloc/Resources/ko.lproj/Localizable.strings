@@ -65,6 +65,7 @@
 "settings.shortcuts.start_summary" = "즐겨찾기 선택 → 가상 위치 시작 → 위치 서비스로 이동해 캐시 초기화";
 "settings.shortcuts.stop_summary" = "가상 위치 중지 → PiP 카운트다운 표시 및 위치 서비스로 이동해 실제 GPS 복원";
 "settings.shortcuts.open_app" = "Apple 단축어 열기";
+"settings.shortcuts.open_location_services" = "위치 서비스 열기";
 "settings.shortcuts.copy_prefs_title" = "위치 서비스 바로가기 URL 복사";
 "settings.shortcuts.copied" = "복사됨";
 "settings.shortcuts.footer" = "단축어 앱에서 Pin을 검색하여 동작을 추가할 수 있습니다. 직접 URL 열기를 연결하려면 prefs:root=Privacy&path=LOCATION을 사용하세요.";
@@ -116,10 +117,10 @@
 "map.restore.banner.working" = "연결 해제 및 무효 NMEA 전송 완료. 실제 GPS 복원 중…";
 "map.restore.banner.refresh_now" = "지금 새로고침";
 
-"map.live.confirmed.title" = "외장 GPS가 100% 활성화됨";
+"map.live.confirmed.title" = "외장 GPS가 활성화됨";
 "map.live.confirmed.subtitle" = "시스템이 외장 소스(isProducedByAccessory = true)를 확인했습니다. 다른 앱으로 전환해도 됩니다.";
 "map.live.waiting_sub.detail" = "MFi 인증은 완료되었으나 시스템이 외장 GPS를 아직 구독하지 않았습니다. 아래 원탭 새로고침을 실행해 주세요.";
-"map.live.pending_lock.detail" = "NMEA 스트림이 연결되었으나 iOS가 기존 캐시 위치를 유지 중입니다. 아래 원탭 새로고침으로 강제 전환할 수 있습니다.";
+"map.live.pending_lock.detail" = "NMEA가 연결되었습니다. 아래 버튼으로 위치 서비스를 새로고침할 수 있습니다.";
 "map.live.pending_lock.distant_detail" = "설정 → 개인정보 보호 및 보안 → 위치 서비스에서 위치 서비스를 껐다가 다시 켜세요.";
 "map.live.refresh_button" = "위치 서비스 원탭 새로고침 (PiP 안내)";
 "map.live.connecting" = "로컬 가상 액세서리 채널 생성 및 MFi 인증 중…";
@@ -295,20 +296,19 @@
 "pip.step1.headline" = "① 시스템 '위치 서비스' 끄기";
 "pip.step1.subtitle" = "끄면 카운트다운이 자동으로 시작됩니다";
 "pip.step1.subtitle_seconds" = "끄면 %d초 카운트다운이 자동으로 시작됩니다";
-"pip.step1.distant_subtitle_seconds" = "끄면 %d초 대기; 장거리는 설정에서 Wi-Fi도 완전히 꺼주세요";
 "pip.step1.restore.subtitle" = "외장 캐시를 초기화하며 끄면 카운트다운이 자동 시작됩니다";
 "pip.step2.headline" = "② 시스템 위치 캐시 초기화 중";
 "pip.step2.restore.headline" = "② 외장 위치 캐시 초기화 중";
 "pip.step2.subtitle" = "카운트다운이 끝날 때까지 위치 서비스를 꺼두세요";
 "pip.step3.enable.headline" = "③ '위치 서비스' 다시 켜기";
-"pip.step3.enable.subtitle" = "켜면 Pin이 외장 GPS를 자동으로 잠급니다";
+"pip.step3.enable.subtitle" = "위치 서비스를 켜고 시스템이 외장 GPS 위치를 확인할 때까지 기다리세요.";
 "pip.step3.restore.subtitle" = "켜면 기기의 실제 GPS로 즉시 전환됩니다";
 "pip.step3.reopened.headline" = "③ 위치 서비스가 다시 켜짐";
 "pip.step3.reopened.subtitle" = "외장 GPS 잠금 중, 1~2초 기다려 주세요…";
 "pip.step3.subscribed.headline" = "③ 외장 GPS 구독 완료";
 "pip.step3.subscribed.subtitle" = "목표 좌표 잠금 중, 1~2초 기다려 주세요…";
 "pip.step3.retry_longer.headline" = "아직 잠금 안 됨 · 다시 꺼주세요";
-"pip.step3.retry_longer.subtitle" = "위치 서비스를 다시 끄면 %d초 대기합니다 (설정에서 Wi-Fi도 끄기)";
+"pip.step3.retry_longer.subtitle" = "위치 서비스를 다시 끄고 %d초 기다린 다음 켜세요.";
 "pip.step3.restoring.headline" = "③ 실제 GPS 수신 중…";
 "pip.step3.restoring.subtitle" = "위치 서비스가 다시 켜졌습니다. 1~2초 기다려 주세요";
 "pip.countdown.seconds" = "%d초";

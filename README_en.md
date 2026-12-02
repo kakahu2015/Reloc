@@ -43,7 +43,7 @@
 | **Route Simulation** | Supports **Road Routing** (multi-waypoint road snapping with long-press drag adjustment), **Freehand Drawing** (single-finger track/park loop drawing with automatic smooth loop closure), and **GPX Import/Export** (GPX 1.0/1.1), plus **Mid-Route Start** (drag start progress slider to launch anywhere along a route); includes 4 presets (Walk / Run / Cycle / Drive), live speed control with **pace (`min/km`) display**, realistic pace fluctuation & corner deceleration, optional **brief traffic-light/rest stops**, Single / Round Trip / Closed Loop modes, and **auto-stop by target distance or lap count** |
 | **Virtual Joystick** | Dedicated **360° floating virtual joystick** free-roam mode with real-time steering, 4 speed presets plus continuous speed adjustment, and **heading-locked auto-cruise** (continues moving steadily in the locked direction even in the background) |
 | **Multi-Source Maps & Datum** | Defaults to native **Apple Maps (`MapKit`)** with accurate Mainland China polygon GCJ-02 ↔ WGS-84 bidirectional correction (zero shift in HK/MO/TW and overseas); includes API-key-free pure WGS-84 tile maps (**Esri Global Street / OpenStreetMap / Esri Global Satellite**); optional ±0.6 m natural micro-jitter and toggleable Dynamic Island / status bar background indicator |
-| **On-Device Channel & Anti-Snapback** | Automatic exponential-backoff reconnection on local virtual accessory disconnects; **1-Tap Refresh Location Services** (floating PiP countdown with Auto 7s/18s or custom 7s/15s/30s); built-in safe anti-snapback proxy rules for Surge / Shadowrocket / Loon / Clash / Quantumult X (blocks only `gs-loc`, keeping Apple Maps & search intact) |
+| **On-Device Channel & Anti-Snapback** | Automatic exponential-backoff reconnection on local virtual accessory disconnects; **1-Tap Refresh Location Services** (floating PiP countdown with Auto 7s/18s or custom 7s/15s/30s) |
 | **Long-Running Background Keep-Alive** | Pure native background location mode (no silent audio conflicts or extra power drain), event-driven low-wakeup loop, monotonic clocks immune to wall-clock adjustments, and automatic recovery from transient disconnects or unexpected unsubscriptions |
 | **Shortcuts & Automation** | 4 native iOS **Apple Shortcuts (App Intents)**: **Start Virtual Location**, **Start Saved Route**, **Start Location at Coordinates** (WGS-84 / GCJ-02), and **Stop Virtual Location** (all with optional PiP refresh guide toggle); also supports `reloc://start`, `reloc://route`, `reloc://favorite`, and `reloc://stop` URL schemes |
 | **Data & Diagnostics** | Saved places with **group tags, keyword search, and full editing (coordinates / altitude / notes)**; **JSON full-library backup/migration with deduplicated merge import**; 6 built-in UI languages (EN / zh-Hans / zh-Hant / JA / KO / AR with full RTL layout); live `CoreLocation` telemetry dashboard and protocol logs |
@@ -58,10 +58,10 @@ Common standalone, non-jailbreak iOS location tools fall into three main technic
 | :--- | :--- | :--- | :--- |
 | **Underlying Mechanism** | Creates a local virtual accessory and iAP2 endpoint via `CoreAccessories`, completes MFi-v3 authentication, and streams NMEA-0183 (`$GPGGA` / `$GPRMC`) | Decrypts `gs-loc` (`/clls/wloc`) over HTTPS via a proxy module or local Packet Tunnel (MitM) and rewrites returned Wi-Fi / cell-tower coordinates | Uses a `LocalDevVPN` loopback tunnel and device pairing to invoke iOS's developer location-simulation service (same path as Xcode `Simulate Location`) |
 | **Prerequisites** | Signed app install only; **no PC/Mac, pairing file, VPN/loopback proxy, or CA certificate required**; works standalone over cellular | Requires a third-party proxy app (Surge / Shadowrocket / Loon / Quantumult X, etc.) or built-in Packet Tunnel, plus **installing and fully trusting a custom root CA certificate** | Requires installing and connecting **`LocalDevVPN`** and completing device pairing (some OS versions require a computer for initial pairing) |
-| **VPN Slot Usage** | **None** (no proxy needed within 15 km; optional long-distance anti-snapback rules reuse your existing proxy) | **Occupied** (relies on a proxy app or Packet Tunnel to intercept traffic) | **Occupied** (requires keeping the `LocalDevVPN` tunnel active, making it hard to coexist directly with other proxies) |
+| **VPN Slot Usage** | **None** | **Occupied** (relies on a proxy app or Packet Tunnel to intercept traffic) | **Occupied** (requires keeping the `LocalDevVPN` tunnel active, making it hard to coexist directly with other proxies) |
 | **`CoreLocation` Source Flags** | `isProducedByAccessory = true`<br>`isSimulatedBySoftware = false` (standard external GPS accessory) | `isProducedByAccessory = false`<br>`isSimulatedBySoftware = false` (regular network location) | `isProducedByAccessory = false`<br>`isSimulatedBySoftware = true` (explicitly flagged as software-simulated) |
-| **Trust Asset Version `1014` Impact** | **Unaffected** (no HTTPS MitM decryption; optional anti-snapback rules only `REJECT` requests) | **Broken on Trust Asset Version `1014`; works on earlier versions** | **Unaffected** (does not rely on `gs-loc` MitM decryption) |
-| **Main Limitations** | Requires sideloading/signing; distances >15 km are subject to `CLNmeaScreener` (requires anti-snapback rules or disabling Wi-Fi / Airplane Mode); background execution subject to Jetsam | **MitM fails on Trust Asset Version `1014`**; persistent `locationd` caches on newer iOS builds often require Airplane Mode or a reboot to clear | Requires maintaining device pairing state and the `LocalDevVPN` tunnel; carries the system-level `isSimulatedBySoftware = true` flag |
+| **Trust Asset Version `1014` Impact** | **Unaffected** | **Broken on Trust Asset Version `1014`; works on earlier versions** | **Unaffected** (does not rely on `gs-loc` MitM decryption) |
+| **Main Limitations** | Requires signing or sideloading. iOS may screen distant fixes and Jetsam can interrupt background operation. | **MitM fails on Trust Asset Version `1014`**; persistent `locationd` caches on newer iOS builds often require Airplane Mode or a reboot to clear | Requires maintaining device pairing state and the `LocalDevVPN` tunnel; carries the system-level `isSimulatedBySoftware = true` flag |
 
 ---
 
@@ -85,44 +85,7 @@ Common standalone, non-jailbreak iOS location tools fall into three main technic
 
 > Protocol handshake and ACK logs only confirm that packets reached the virtual accessory channel — always verify actual system adoption via the home card status or the live `CoreLocation` coordinates and `isProducedByAccessory` flag in the **Diagnostics** tab.
 >
-> **Long-Distance Notice (>15 km)**: Local pins and routes within 15 km work smoothly with normal Wi-Fi and cellular enabled. For cross-city or cross-country simulation (>15 km from your real location), configure the **[Anti-Snapback Proxy Rules](#anti-snapback-proxy-rules)** below (blocks `gs-loc` while staying online), or enable Airplane Mode and turn Wi-Fi completely OFF in **Settings → Wi-Fi** to avoid `CLNmeaScreener` Wi-Fi/cell snapback.
-
----
-
-## Anti-Snapback Proxy Rules
-
-When simulating coordinates **>15 km** away from your real position (cross-city / cross-country), iOS `locationd` queries `gs-loc.apple.com` and `gs-loc-cn.apple.com` to cross-check nearby Wi-Fi networks and cell towers, which can cause `CLNmeaScreener` to reject incoming NMEA, freeze dead reckoning, or snap back to your real location.
-
-Rejecting (`REJECT`) only these two location-verification domains in a proxy app significantly improves long-distance and long-running background stability **while keeping internet connectivity active without Airplane Mode**. You can copy or export ready-made module/plugin files directly inside Reloc under **Settings → Anti-Snapback Proxy Rules** (or via the **Proxy Rules** button on the >15 km warning banner), or add the rules below manually:
-
-**Surge (`.sgmodule`) / Shadowrocket (`.module`) / Loon (`.plugin`)**
-
-```ini
-#!name=Reloc Anti-Snapback
-#!desc=Block Apple Wi-Fi/Cell location verification domains (gs-loc) to stabilize long-distance virtual GPS without breaking Apple Maps.
-
-[Rule]
-DOMAIN,gs-loc.apple.com,REJECT
-DOMAIN,gs-loc-cn.apple.com,REJECT
-```
-
-**Clash / Stash / Mihomo**
-
-```yaml
-rules:
-  - DOMAIN,gs-loc.apple.com,REJECT
-  - DOMAIN,gs-loc-cn.apple.com,REJECT
-```
-
-**Quantumult X**
-
-```ini
-[filter_local]
-host, gs-loc.apple.com, reject
-host, gs-loc-cn.apple.com, reject
-```
-
-> **Important**: Block **only** `gs-loc.apple.com` and `gs-loc-cn.apple.com`. **Do NOT** wildcard-block `ls.apple.com`, or Apple Maps tiles, place search, and road routing will break. After enabling the rules, run one **1-Tap Refresh Location Services** cycle to flush any stale system cache.
+> If the location snaps back, open the PiP refresh guide, turn off Location Services, wait for the countdown, then turn it back on.
 
 ---
 
@@ -216,7 +179,7 @@ This is usually caused by one of two system behaviors:
    - **Within 15 km**: Smooth continuous movement works with normal Wi-Fi and cellular enabled.
    - **Beyond 15 km**: Once nearby Wi-Fi or cell data conflicts with the simulated coordinates, `CLNmeaScreener` rejects subsequent moving updates, causing `@ClxADL` dead-reckoning freeze or snapback (Reloc automatically pauses in place until lock is regained).
 
-**Solution**: For continuous routes **>15 km** from your real position, enable **[Anti-Snapback Proxy Rules](#anti-snapback-proxy-rules)** (`REJECT` `gs-loc.apple.com` and `gs-loc-cn.apple.com` in Surge / Shadowrocket / Loon / Clash / Quantumult X while staying online), or enable **Airplane Mode** and turn Wi-Fi completely OFF in **Settings → Wi-Fi** (turning off from Control Center still scans in the background).
+If the location snaps back, open the PiP refresh guide, turn off Location Services, wait for the countdown, then turn it back on.
 </details>
 
 <details>
@@ -225,7 +188,7 @@ This is usually caused by one of two system behaviors:
 The default **7-second countdown** in the PiP guide is tuned for nearby switches — **do not stick strictly to 7 seconds for distant locations**:
 
 - On large coordinate jumps, iOS `locationd` holds its fused internal GNSS, Wi-Fi, and cellular cache longer; turning Location Services back on after only 7 seconds may let the old cache survive and reject the accessory fix.
-- **Solution**: Turn system **Location Services** OFF again and wait longer (**15–30 seconds**, or up to **45–60 seconds** if needed; you can also set the PiP refresh timer in **Settings** to Auto 7s/18s or 15s/30s) before re-enabling. If local networks still interfere, enable **[Anti-Snapback Proxy Rules](#anti-snapback-proxy-rules)** or turn Wi-Fi completely OFF in **Settings → Wi-Fi** / enable Airplane Mode.
+- If the location still does not take effect, choose a 15- or 30-second countdown in Settings and repeat the refresh.
 </details>
 
 <details>
@@ -240,27 +203,18 @@ Reloc's virtual accessory channel runs inside the app process and is subject to 
 **Tips for longer stability**:
 
 - Set Reloc's Location permission to **Always** with **Precise Location** enabled;
-- For >15 km sessions, enable **[Anti-Snapback Proxy Rules](#anti-snapback-proxy-rules)** (block `gs-loc.apple.com` and `gs-loc-cn.apple.com`);
+- If the location snaps back, open the PiP refresh guide, turn off Location Services, wait for the countdown, then turn it back on.
 - Disable **Low Power Mode** and minimize switching to memory-heavy apps;
 - Enable **Micro-Jitter (±0.6m GPS Drift)** in **Settings** and raise the NMEA interval to **2.0–3.0 s** to reduce background CPU wakeups and battery use;
 - If iOS ever reclaims the process, reopen Reloc and tap **Resume** on the home banner to pick up where you left off.
 </details>
 
 <details>
-<summary><strong>7. Why does a far-away static fix still occasionally log <code>dead_reckoning_screening_block</code> and drop even with <code>gs-loc</code> proxy rules enabled?</strong></summary>
+<summary><strong>7. Why can a distant location snap back?</strong></summary>
 
 `dead_reckoning_screening_block` is **not** an IMU / motion-sensor check. It is Reloc's detector for `CLNmeaScreener` rejecting accessory NMEA: `locationd`'s `@ClxADL` dead-reckoning propagator coasts on the last accepted fix for ~10–30 seconds while `verticalAccuracy` inflates monotonically (`>= 20 m`), then falls back to real GPS. **Both static pins and route simulations go through the exact same >15 km `CLNmeaScreener` check.**
 
-Blocking `gs-loc` stops `locationd` from fetching new network tiles, but three offline/system paths can still trigger screening on cross-continent targets:
-
-1. **On-device cached Wi-Fi & Cell tiles**: `locationd` persistently caches nearby Wi-Fi BSSIDs and cell/LAC tiles around places you visit daily (home/office) and can match them offline.
-2. **System daemon bypassing proxy**: Because `locationd` is a system daemon, requests can bypass a proxy app if system-wide traffic capture is not active.
-3. **Offline internal GNSS**: Near windows or outdoors, modern iPhone dual-frequency GNSS can obtain a real satellite fix with zero network access and conflict with far-away NMEA.
-
-**Most reliable setup**:
-
-- **Turn Wi-Fi completely OFF in Settings → Wi-Fi** (toggling Wi-Fi in Control Center only disconnects the current network while keeping background Wi-Fi scanning active);
-- For maximum cross-continent stability, combine **Airplane Mode + Wi-Fi OFF in Settings** indoors away from strong satellite reception; if the cache is especially stubborn, turn Location Services OFF, reboot the iPhone once, then launch Reloc and turn Location Services back ON.
+If the location snaps back, open the PiP refresh guide, turn off Location Services, wait for the countdown, then turn it back on.
 </details>
 
 <details>

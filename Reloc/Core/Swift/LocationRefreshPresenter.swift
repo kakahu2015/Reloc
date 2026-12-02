@@ -44,6 +44,7 @@ final class LocationRefreshPresenter: NSObject, ObservableObject {
     private var outcome: Outcome = .inProgress
     private var frameCounter: Int64 = 0
     private var wantsAutoStart = false
+    private var isStartPending = false
     private var pixelBufferPool: CVPixelBufferPool?
     private var cachedRenderKey: RenderCacheKey?
     private var cachedPixelBuffer: CVPixelBuffer?
@@ -59,7 +60,7 @@ final class LocationRefreshPresenter: NSObject, ObservableObject {
         super.init()
     }
 
-    func startLocationRefreshGuide(countdownSeconds: Int = 7, isDistant: Bool = false) {
+    func startLocationRefreshGuide(countdownSeconds: Int = 7) {
         dismissTimer?.invalidate()
         dismissTimer = nil
         stopHeartbeat()
@@ -67,9 +68,7 @@ final class LocationRefreshPresenter: NSObject, ObservableObject {
         let clampedSecs = max(5, min(30, countdownSeconds))
         self.stepIndex = 1
         self.headline = L10n.tr("pip.step1.headline")
-        self.subtitle = isDistant
-            ? L10n.format("pip.step1.distant_subtitle_seconds", clampedSecs)
-            : L10n.format("pip.step1.subtitle_seconds", clampedSecs)
+        self.subtitle = L10n.format("pip.step1.subtitle_seconds", clampedSecs)
         self.countdownSeconds = nil
         self.outcome = .inProgress
         self.wantsAutoStart = true
@@ -181,6 +180,7 @@ final class LocationRefreshPresenter: NSObject, ObservableObject {
         dismissTimer = nil
         stopHeartbeat()
         wantsAutoStart = false
+        isStartPending = false
 
         if let pip = pipController {
             pip.delegate = nil
@@ -269,8 +269,9 @@ final class LocationRefreshPresenter: NSObject, ObservableObject {
     }
 
     private func tryStartPiPIfDesired() {
-        guard wantsAutoStart, !audioActivationPending, let pip = pipController else { return }
+        guard wantsAutoStart, !audioActivationPending, !isStartPending, let pip = pipController else { return }
         if !pip.isPictureInPictureActive && pip.isPictureInPicturePossible {
+            isStartPending = true
             pip.startPictureInPicture()
         }
     }
@@ -580,6 +581,7 @@ extension LocationRefreshPresenter: AVPictureInPictureControllerDelegate {
     nonisolated func pictureInPictureControllerDidStartPictureInPicture(_ pictureInPictureController: AVPictureInPictureController) {
         Task { @MainActor in
             guard pictureInPictureController === self.pipController else { return }
+            self.isStartPending = false
             self.isActive = true
         }
     }
